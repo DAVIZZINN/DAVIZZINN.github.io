@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two routes to Bell Station · Ragdolls Compound X!</title>
+<style>
+*{box-sizing:border-box}body{background:#0a1421;color:#fbf8ea;font:17px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:660px;margin:auto;padding:28px 20px}header{color:#ffcf76;font-size:14px;font-weight:700}
+h1{font-size:clamp(32px,7vw,50px);letter-spacing:-.04em;line-height:1.08}p{color:#c8d4e0}
+section{border-top:1px solid #435367;padding:12px 0}h2{font-size:20px;margin:6px 0}
+button,a{border-radius:8px;font:inherit;cursor:pointer;display:inline-block;padding:12px 16px;margin:5px 0}
+a{background:#ffcd72;color:#081522;text-decoration:none;font-weight:700}button{color:inherit;background:#22354a;border:1px solid #527391}
+button:disabled{opacity:.5;cursor:default}output{display:block;font:700 38px/1.4 ui-monospace,monospace;color:#9bdcfd}
+:focus-visible{outline:3px solid #ffd578;outline-offset:3px}small{color:#bacddb}
+</style>
+<main>
+<header>RAGDOLLS COMPOUND X! · SOLO · 16+</header>
+<h1>Two routes to Bell Station</h1>
+<p>Pick a corner where you can see the clock tower. Start both runs at the same corner and stop the timer at the station entrance.</p>
+<a href="https://www.roblox.com/games/95442896815327/Ragdolls-Compound-X" target="_blank" rel="noopener">Play on Roblox ↗</a>
+<p>Playing on PC? Open this stopwatch on your phone. Press M in the game to change heroes.</p>
+<section>
+<h2>01 · Fly with Marechal Solar</h2>
+<p>Double jump to fly. Cross the rooftops and land at the station entrance.</p>
+<output id="air" aria-live="off">0.0 s</output>
+<button type="button" data-route="air">Start flight</button>
+</section>
+<section>
+<h2>02 · Run with Cometa Azul</h2>
+<p>Return to the same corner. Race through the streets to the same entrance, keeping off the rooftops.</p>
+<output id="road" aria-live="off">0.0 s</output>
+<button type="button" data-route="road">Start run</button>
+</section>
+<strong role="status" id="result"></strong>
+<p><button type="button" id="reset">Clear times</button></p>
+<small>This is a self-timed challenge. Times stay in this tab until you refresh it. There are no public rankings or prizes.</small>
+<p><a href="./">← Watch the flight challenge</a></p></main>
+<script>
+const buttons=[...document.querySelectorAll('[data-route]')], labels=buttons.map(b=>b.textContent);
+const byId=id=>document.getElementById(id), times={}, format=n=>(n/10).toFixed(1)+' s';
+let active=null, started=0, timer;
+function tick(){
+  const t=Math.round((performance.now()-started)/100);
+  byId(active).textContent=format(t);
+  return t;
+}
+buttons.forEach((button,i)=>button.onclick=()=>{
+  const route=button.dataset.route;
+  if(active===null){
+    active=route;
+    started=performance.now();
+    buttons[1-i].disabled=true;
+    button.textContent='Reached the station';
+    byId('result').textContent='';
+    tick();
+    timer=setInterval(tick,100);
+  }else if(active===route){
+    clearInterval(timer);
+    times[route]=tick();
+    active=null;
+    buttons[1-i].disabled=false;
+    button.textContent=i?'Run again':'Fly again';
+    const gap=times.air-times.road;
+    byId('result').textContent=Number.isNaN(gap)?'Try the other route now.':gap===0?'Tie!':(gap<0?'Flying':'Running')+' was '+format(Math.abs(gap))+' faster.';
+  }
+});
+byId('reset').onclick=()=>{
+  clearInterval(timer);
+  active=null;
+  buttons.forEach((b,i)=>{
+    b.disabled=false;
+    b.textContent=labels[i];
+    delete times[b.dataset.route];
+    byId(b.dataset.route).textContent=format(0);
+  });
+  byId('result').textContent='';
+};
+</script>
+</html>

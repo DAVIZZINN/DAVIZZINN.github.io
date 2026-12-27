@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duas rotas até Bell Station · Ragdolls Compound X!</title>
+<style>
+*{box-sizing:border-box}body{background:#0a1421;color:#fbf8ea;font:17px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:660px;margin:auto;padding:28px 20px}header{color:#ffcf76;font-size:14px;font-weight:700}
+h1{font-size:clamp(32px,7vw,50px);letter-spacing:-.04em;line-height:1.08}p{color:#c8d4e0}
+section{border-top:1px solid #435367;padding:12px 0}h2{font-size:20px;margin:6px 0}
+button,a{border-radius:8px;font:inherit;cursor:pointer;display:inline-block;padding:12px 16px;margin:5px 0}
+a{background:#ffcd72;color:#081522;text-decoration:none;font-weight:700}button{color:inherit;background:#22354a;border:1px solid #527391}
+button:disabled{opacity:.5;cursor:default}output{display:block;font:700 38px/1.4 ui-monospace,monospace;color:#9bdcfd}
+:focus-visible{outline:3px solid #ffd578;outline-offset:3px}small{color:#bacddb}
+</style>
+<main>
+<header>RAGDOLLS COMPOUND X! · SOLO · 16+</header>
+<h1>Duas rotas até Bell Station</h1>
+<p>Escolha uma esquina de onde você consiga ver a torre do relógio. Parta da mesma esquina nas duas rodadas. Pare o tempo quando chegar à entrada da estação.</p>
+<a href="https://www.roblox.com/games/95442896815327/Ragdolls-Compound-X" target="_blank" rel="noopener">Jogar no Roblox ↗</a>
+<p>Se estiver jogando no PC, abra este cronômetro no celular. No jogo, pressione M para trocar de herói.</p>
+<section>
+<h2>01 · Pelo alto com Marechal Solar</h2>
+<p>Pule duas vezes para voar. Sobrevoe os telhados e desça até a porta da estação.</p>
+<output id="air" aria-live="off">0,0 s</output>
+<button type="button" data-route="air">Iniciar voo</button>
+</section>
+<section>
+<h2>02 · Pelas ruas com Cometa Azul</h2>
+<p>Volte à esquina inicial. Corra pelas ruas até a mesma porta, sem cortar caminho pelos telhados.</p>
+<output id="road" aria-live="off">0,0 s</output>
+<button type="button" data-route="road">Iniciar corrida</button>
+</section>
+<strong role="status" id="result"></strong>
+<p><button type="button" id="reset">Zerar tempos</button></p>
+<small>Desafio livre com cronometragem manual. Os tempos ficam nesta aba e desaparecem ao recarregar. Sem classificação pública ou prêmios.</small>
+<p><a href="./">← Ver desafio de voo</a></p></main>
+<script>
+const buttons=[...document.querySelectorAll('[data-route]')], labels=buttons.map(b=>b.textContent);
+const byId=id=>document.getElementById(id), times={}, format=n=>(n/10).toFixed(1).replace('.',',')+' s';
+let active=null, started=0, timer;
+function tick(){
+  const t=Math.round((performance.now()-started)/100);
+  byId(active).textContent=format(t);
+  return t;
+}
+buttons.forEach((button,i)=>button.onclick=()=>{
+  const route=button.dataset.route;
+  if(active===null){
+    active=route;
+    started=performance.now();
+    buttons[1-i].disabled=true;
+    button.textContent='Cheguei à estação';
+    byId('result').textContent='';
+    tick();
+    timer=setInterval(tick,100);
+  }else if(active===route){
+    clearInterval(timer);
+    times[route]=tick();
+    active=null;
+    buttons[1-i].disabled=false;
+    button.textContent=i?'Repetir corrida':'Repetir voo';
+    const gap=times.air-times.road;
+    byId('result').textContent=Number.isNaN(gap)?'Agora tente a outra rota.':gap===0?'Empate!':(gap<0?'O voo':'A corrida')+' chegou '+format(Math.abs(gap))+' antes.';
+  }
+});
+byId('reset').onclick=()=>{
+  clearInterval(timer);
+  active=null;
+  buttons.forEach((b,i)=>{
+    b.disabled=false;
+    b.textContent=labels[i];
+    delete times[b.dataset.route];
+    byId(b.dataset.route).textContent=format(0);
+  });
+  byId('result').textContent='';
+};
+</script>
+</html>
